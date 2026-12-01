@@ -58,6 +58,7 @@ Do not commit personal path files such as `LocalSettings.props` or `AGENTS.local
 Use PowerShell on Windows unless the user asks otherwise.
 
 - Build solution: `dotnet build MinionLib.sln`
+- Run tests: `dotnet test MinionLib.Tests` (no game install needed: add `-p:CI=true -p:GodotPath=<godot> -p:ModsPath=<dir>/` to use the `FuYnAloft.Sts2.References` package; tests only cover source generators and code that does not execute game types)
 - Build docs: from `docs/`, run `pnpm build`
 - Start docs dev server: from `docs/`, run `pnpm dev`
 

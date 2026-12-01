@@ -1,0 +1,41 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # MinionLib.csproj 的 CheckDependencyPaths 要求 GodotPath 存在；与 release.yml 保持一致。
+      - name: Setup Godot 4.5.1 Mono
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.5.1
+          use-dotnet: true
+          include-templates: false
+
+      # GitHub Actions 自动设置 CI=true，游戏程序集来自 FuYnAloft.Sts2.References 引用包。
+      - name: Run tests
+        shell: pwsh
+        run: |
+          dotnet test "MinionLib.Tests/MinionLib.Tests.csproj" `
+            -c Release `
+            -p:GodotPath="$env:GODOT4" `
+            -p:ModsPath="$env:RUNNER_TEMP/mods/" `
+            --logger "console;verbosity=normal"
