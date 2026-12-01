@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        不依赖游戏本体即可运行的单元测试。
+        sts2.dll 在 CI 中来自 FuYnAloft.Sts2.References 引用包，只有签名没有实现，
+        运行时无法加载，因此这里只测：
+        1. 源生成器（sts2.dll 只作为 Roslyn 编译引用，不执行）；
+        2. 不触及游戏类型的纯计算代码（如布局网格）。
+    -->
+    <PropertyGroup>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0"/>
+        <PackageReference Include="xunit" Version="2.9.2"/>
+        <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../MinionLib/MinionLib.csproj"/>
+        <ProjectReference Include="../MinionLib.Generators/MinionLib.Generators.csproj"/>
+    </ItemGroup>
+
+    <!-- Godot 的源生成器经 MinionLib 传递进来，但测试项目不是 Godot 项目，移除以免报 CS8785。 -->
+    <Target Name="RemoveGodotSourceGenerators" BeforeTargets="CoreCompile">
+        <ItemGroup>
+            <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Godot.SourceGenerators'"/>
+        </ItemGroup>
+    </Target>
+
+    <!-- 把本项目的编译引用列表写到输出目录，供测试中的 Roslyn 编译使用（含 sts2.dll、GodotSharp、MinionLib）。 -->
+    <Target Name="WriteCompileReferences" AfterTargets="FindReferenceAssembliesForReferences">
+        <WriteLinesToFile File="$(OutDir)compile-references.txt"
+                          Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')"
+                          Overwrite="true" WriteOnlyWhenDifferent="true"/>
+    </Target>
+</Project>
